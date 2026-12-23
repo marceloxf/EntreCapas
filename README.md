@@ -1,58 +1,69 @@
 # EntreCapas
 
-Plataforma web e API REST para gestão de um clube de leitura, desenvolvida no âmbito da unidade curricular de **Programação e Integração de Serviços** (CTeSP – TPSI, Escola Superior Politécnica de Setúbal).
+Web platform and REST API for managing a book club, built for the **Programação e Integração de Serviços** course (CTeSP – TPSI, Escola Superior Politécnica de Setúbal).
 
-## Funcionalidades Principais (previstas)
+## Tech Stack
 
-- Autenticação com JWT e Google OAuth 2.0
-- Gestão (CRUD) de livros, autores, géneros, críticas e clubes de leitura
-- Pesquisa e importação de livros por ISBN através da Open Library API
-- Estantes pessoais (*Quero ler*, *A ler*, *Lido*) e listas personalizadas
-- Sessões de leitura e chat em tempo real por clube (Socket.IO)
-- Documentação da API com OpenAPI/Swagger em `/api-docs`
-- Frontoffice e backoffice separados (HTML, CSS e JavaScript via Fetch API)
+- **Backend:** Node.js, Express
+- **Database:** MySQL 8 (`mysql2`)
+- **Real-time:** Socket.IO
+- **Auth:** JWT (`jsonwebtoken`, `bcryptjs`) & Google OAuth 2.0
+- **External API:** Open Library API
+- **Docs:** OpenAPI / Swagger (`/api-docs`)
+- **Frontend:** HTML, CSS, and vanilla JavaScript (Fetch API)
 
-## Requisitos
+## Features
 
-- **Node.js** 18 ou superior
-- **MySQL** 8 (ex.: via XAMPP, instalação local ou Docker)
+- User registration and authentication with JWT and Google OAuth 2.0
+- Role-based access control (reader and administrator backoffice)
+- CRUD management for books, authors, genres, reviews, and book clubs
+- Book search and ISBN import (with covers) via Open Library API
+- Personal shelves (*Quero ler*, *A ler*, *Lido*) and custom lists
+- Reading sessions and real-time club chat via Socket.IO
+- Interactive API documentation at `/api-docs`
 
-## Instalação
+## Prerequisites
 
-```bash
-npm install
-```
+- **Node.js** 18 or higher
+- **MySQL** 8 (via Docker or local installation)
 
-Copia o ficheiro `.env.example` para `.env` e ajusta as variáveis de ambiente (especialmente os dados de ligação ao MySQL e o `JWT_SECRET`):
+## Getting Started
 
-```bash
-cp .env.example .env
-```
+1. **Install dependencies:**
 
-## Base de dados (MySQL)
+   ```bash
+   npm install
+   ```
 
-Com Docker:
+2. **Configure environment variables:**
 
-```bash
-docker compose up -d
-npm run db:seed
-```
+   Copy `.env.example` to `.env` and adjust your database credentials and `JWT_SECRET`:
 
-Para aplicar apenas a estrutura das tabelas (sem dados iniciais), usa `npm run db:schema`.
+   ```bash
+   cp .env.example .env
+   ```
 
-Contas de desenvolvimento criadas pelo `seed.sql`:
-- **Administrador:** `admin@entrecapas.pt` / `Admin123!`
-- **Leitor:** `leitor@entrecapas.pt` / `Leitor123!`
+3. **Start MySQL and initialize the database:**
 
-## Execução
+   ```bash
+   docker compose up -d
+   npm run db:seed
+   ```
 
-```bash
-# Desenvolvimento (reinicia automaticamente ao guardar ficheiros)
-npm run dev
+   To create only the table schema without sample data, run `npm run db:schema`.
 
-# Produção
-npm start
-```
+   Default development accounts created by `seed.sql`:
+   - **Admin:** `admin@entrecapas.pt` / `Admin123!`
+   - **Reader:** `leitor@entrecapas.pt` / `Leitor123!`
 
-Depois de arrancar, o servidor fica disponível em `http://localhost:3000`.
-Podes testar o estado do servidor em `GET http://localhost:3000/api/health`.
+4. **Run the server:**
+
+   ```bash
+   # Development (auto-restart on file changes)
+   npm run dev
+
+   # Production
+   npm start
+   ```
+
+   The server runs at `http://localhost:3000`. Health check: `GET http://localhost:3000/api/health`.
