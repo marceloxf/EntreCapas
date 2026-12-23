@@ -1,0 +1,15 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: entrecapas-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-entrecapas_dev}
+      MYSQL_DATABASE: ${DB_NAME:-entrecapas}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

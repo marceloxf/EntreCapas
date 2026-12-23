@@ -29,6 +29,21 @@ Copia o ficheiro `.env.example` para `.env` e ajusta as variáveis de ambiente (
 cp .env.example .env
 ```
 
+## Base de dados (MySQL)
+
+Com Docker:
+
+```bash
+docker compose up -d
+npm run db:seed
+```
+
+Para aplicar apenas a estrutura das tabelas (sem dados iniciais), usa `npm run db:schema`.
+
+Contas de desenvolvimento criadas pelo `seed.sql`:
+- **Administrador:** `admin@entrecapas.pt` / `Admin123!`
+- **Leitor:** `leitor@entrecapas.pt` / `Leitor123!`
+
 ## Execução
 
 ```bash
