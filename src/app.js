@@ -1,0 +1,30 @@
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
+
+const app = express();
+
+// Middlewares base
+app.use(cors());
+app.use(express.json());
+
+// Ficheiros estáticos do frontoffice e backoffice (HTML/CSS/JS)
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Endpoint simples para confirmar que o servidor está online.
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    aplicacao: 'EntreCapas',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Qualquer outro caminho dentro de /api devolve 404 em JSON.
+app.use('/api', rotaNaoEncontrada);
+
+// Tratamento centralizado de erros.
+app.use(tratarErros);
+
+module.exports = app;
