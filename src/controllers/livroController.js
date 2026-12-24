@@ -1,4 +1,5 @@
 const livroService = require('../services/livroService');
+const openLibraryService = require('../services/openLibraryService');
 
 async function listar(req, res) {
   return res.status(200).json(await livroService.listar(req.query));
@@ -21,4 +22,21 @@ async function remover(req, res) {
   return res.status(204).send();
 }
 
-module.exports = { listar, obter, criar, atualizar, remover };
+async function pesquisarExterno(req, res) {
+  return res.status(200).json(await openLibraryService.pesquisarExterno(req.query));
+}
+
+async function importarPorIsbn(req, res) {
+  const isbn = req.body && req.body.isbn;
+  return res.status(201).json(await openLibraryService.importarPorIsbn(isbn));
+}
+
+module.exports = {
+  listar,
+  obter,
+  criar,
+  atualizar,
+  remover,
+  pesquisarExterno,
+  importarPorIsbn,
+};
