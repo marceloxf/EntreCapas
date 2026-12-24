@@ -3,6 +3,9 @@ const express = require('express');
 const cors = require('cors');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 const authRoutes = require('./routes/authRoutes');
+const autorRoutes = require('./routes/autorRoutes');
+const generoRoutes = require('./routes/generoRoutes');
+const livroRoutes = require('./routes/livroRoutes');
 
 const app = express();
 
@@ -24,6 +27,9 @@ app.get('/api/health', (req, res) => {
 
 // Rotas da API
 app.use('/api/auth', authRoutes);
+app.use('/api/autores', autorRoutes);
+app.use('/api/generos', generoRoutes);
+app.use('/api/livros', livroRoutes);
 
 // Qualquer outro caminho dentro de /api devolve 404 em JSON.
 app.use('/api', rotaNaoEncontrada);
