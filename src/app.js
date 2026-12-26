@@ -6,6 +6,8 @@ const authRoutes = require('./routes/authRoutes');
 const autorRoutes = require('./routes/autorRoutes');
 const generoRoutes = require('./routes/generoRoutes');
 const livroRoutes = require('./routes/livroRoutes');
+const criticaRoutes = require('./routes/criticaRoutes');
+const estanteRoutes = require('./routes/estanteRoutes');
 
 const app = express();
 
@@ -30,6 +32,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/autores', autorRoutes);
 app.use('/api/generos', generoRoutes);
 app.use('/api/livros', livroRoutes);
+app.use('/api/criticas', criticaRoutes);
+app.use('/api/estantes', estanteRoutes);
 
 // Qualquer outro caminho dentro de /api devolve 404 em JSON.
 app.use('/api', rotaNaoEncontrada);
