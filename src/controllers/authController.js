@@ -3,58 +3,112 @@ const { criarErro } = require('../middlewares/erros');
 const authService = require('../services/authService');
 const oauthService = require('../services/oauthService');
 
+// Procura um cookie pelo nome no header "Cookie" do pedido
 function lerCookie(req, nome) {
-  const cookies = (req.headers.cookie || '').split(';');
-  for (const par of cookies) {
-    const [chave, ...resto] = par.trim().split('=');
-    if (chave === nome) return decodeURIComponent(resto.join('='));
+  const headerCookies = req.headers.cookie;
+  if (!headerCookies) {
+    return null;
   }
+
+  const lista = headerCookies.split(';');
+  for (let i = 0; i < lista.length; i++) {
+    const par = lista[i].trim();
+    const posIgual = par.indexOf('=');
+    if (posIgual > 0) {
+      const chave = par.slice(0, posIgual);
+      const valor = par.slice(posIgual + 1);
+      if (chave === nome) {
+        return decodeURIComponent(valor);
+      }
+    }
+  }
+
   return null;
 }
 
-function cookieOAuthState(valor, maxAge) {
-  const secure = config.appUrl.startsWith('https://') ? '; Secure' : '';
-  return `oauth_state=${valor}; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=${maxAge}${secure}`;
-}
+// Monta o texto do cookie usado para validar o parâmetro state do Google OAuth
+function criarCookieState(valor, maxAge) {
+  let cookie =
+    'oauth_state=' +
+    valor +
+    '; HttpOnly; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=' +
+    maxAge;
 
-async function registar(req, res) {
-  const resultado = await authService.registar(req.body);
-  return res.status(201).json(resultado);
-}
-
-async function login(req, res) {
-  const resultado = await authService.login(req.body);
-  return res.status(200).json(resultado);
-}
-
-async function me(req, res) {
-  const utilizador = await authService.obterPerfil(req.utilizador.id);
-  return res.status(200).json(utilizador);
-}
-
-function iniciarGoogle(req, res) {
-  const state = oauthService.gerarState();
-  const url = oauthService.obterUrlGoogle(state);
-  res.setHeader('Set-Cookie', cookieOAuthState(state, 600));
-  return res.redirect(url);
-}
-
-async function callbackGoogle(req, res) {
-  res.setHeader('Set-Cookie', cookieOAuthState('', 0));
-
-  if (req.query.error) {
-    throw criarErro(400, 'Autenticação Google cancelada ou recusada.');
+  if (config.appUrl.startsWith('https://')) {
+    cookie = cookie + '; Secure';
   }
 
-  const { code, state } = req.query;
-  const stateCookie = lerCookie(req, 'oauth_state');
-  if (!code || !state || state !== stateCookie) {
-    throw criarErro(400, 'Estado OAuth inválido. Tenta novamente.');
-  }
-
-  const { token } = await oauthService.autenticarComGoogle(String(code));
-  // O fragmento #token= evita enviar o JWT em query strings/logs do servidor.
-  return res.redirect(`${config.appUrl}/login.html#token=${encodeURIComponent(token)}`);
+  return cookie;
 }
 
-module.exports = { registar, login, me, iniciarGoogle, callbackGoogle };
+async function registar(req, res, next) {
+  try {
+    const resultado = await authService.registar(req.body);
+    return res.status(201).json(resultado);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+async function login(req, res, next) {
+  try {
+    const resultado = await authService.login(req.body);
+    return res.status(200).json(resultado);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+async function me(req, res, next) {
+  try {
+    const utilizador = await authService.obterPerfil(req.utilizador.id);
+    return res.status(200).json(utilizador);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+function iniciarGoogle(req, res, next) {
+  try {
+    const state = oauthService.gerarState();
+    const url = oauthService.obterUrlGoogle(state);
+    res.setHeader('Set-Cookie', criarCookieState(state, 600));
+    return res.redirect(url);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+async function callbackGoogle(req, res, next) {
+  try {
+    // Limpa o cookie assim que o callback chega
+    res.setHeader('Set-Cookie', criarCookieState('', 0));
+
+    if (req.query.error) {
+      throw criarErro(400, 'Autenticação Google cancelada ou recusada.');
+    }
+
+    const code = req.query.code;
+    const state = req.query.state;
+    const stateCookie = lerCookie(req, 'oauth_state');
+
+    if (!code || !state || state !== stateCookie) {
+      throw criarErro(400, 'Estado OAuth inválido. Tenta novamente.');
+    }
+
+    const resultado = await oauthService.autenticarComGoogle(String(code));
+    // Usamos #token= para o token não aparecer nos logs do servidor
+    const urlDestino = config.appUrl + '/login.html#token=' + encodeURIComponent(resultado.token);
+    return res.redirect(urlDestino);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+module.exports = {
+  registar,
+  login,
+  me,
+  iniciarGoogle,
+  callbackGoogle,
+};

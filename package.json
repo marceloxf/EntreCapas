@@ -7,8 +7,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:schema": "node scripts/setup-db.js",
-    "db:seed": "node scripts/setup-db.js --seed",
-    "test": "node --test"
+    "db:seed": "node scripts/setup-db.js --seed"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,38 +1,49 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 
-// Valida o header "Authorization: Bearer <token>" e guarda o utilizador em req.utilizador.
+// Verifica se o pedido traz um token JWT válido no header Authorization
 function autenticar(req, res, next) {
-  const header = req.headers.authorization || '';
-  if (!header.startsWith('Bearer ')) {
+  const header = req.headers.authorization;
+
+  if (!header) {
     return res.status(401).json({ erro: 'Token de autenticação em falta.' });
   }
 
-  const token = header.slice(7).trim();
-  if (!token) {
+  // O header tem de vir no formato: "Bearer <token>"
+  const partes = header.split(' ');
+  if (partes.length !== 2 || partes[0] !== 'Bearer' || partes[1] === '') {
     return res.status(401).json({ erro: 'Token de autenticação em falta.' });
   }
+
+  const token = partes[1];
 
   try {
-    const payload = jwt.verify(token, config.jwt.secret);
+    const dadosToken = jwt.verify(token, config.jwt.secret);
+
+    // Guardamos os dados do utilizador em req.utilizador para os próximos middlewares/controllers
     req.utilizador = {
-      id: payload.id,
-      nome: payload.nome,
-      email: payload.email,
-      perfil: payload.perfil,
+      id: dadosToken.id,
+      nome: dadosToken.nome,
+      email: dadosToken.email,
+      perfil: dadosToken.perfil,
     };
+
     return next();
-  } catch {
+  } catch (erro) {
     return res.status(401).json({ erro: 'Token inválido ou expirado.' });
   }
 }
 
-// Deve ser usado depois de "autenticar" para proteger rotas do backoffice.
+// Bloqueia o acesso se o utilizador autenticado não for administrador
 function apenasAdmin(req, res, next) {
   if (!req.utilizador || req.utilizador.perfil !== 'administrador') {
     return res.status(403).json({ erro: 'Acesso reservado a administradores.' });
   }
+
   return next();
 }
 
-module.exports = { autenticar, apenasAdmin };
+module.exports = {
+  autenticar,
+  apenasAdmin,
+};

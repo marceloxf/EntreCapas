@@ -2,45 +2,92 @@ const { pool } = require('../config/db');
 const { criarErro } = require('../middlewares/erros');
 const { lerId, lerPaginacao, formatarPaginacao } = require('../utils/paginacao');
 
-function validarAutor({ nome, biografia } = {}) {
-  const nomeLimpo = typeof nome === 'string' ? nome.trim() : '';
-  if (nomeLimpo.length < 2) {
+function validarAutor(dados) {
+  if (!dados) {
+    dados = {};
+  }
+
+  let nome = '';
+  if (typeof dados.nome === 'string') {
+    nome = dados.nome.trim();
+  }
+
+  if (nome.length < 2) {
     throw criarErro(400, 'O nome do autor deve ter pelo menos 2 caracteres.');
   }
-  const bioLimpa = typeof biografia === 'string' && biografia.trim() ? biografia.trim() : null;
-  return { nome: nomeLimpo, biografia: bioLimpa };
+
+  let biografia = null;
+  if (typeof dados.biografia === 'string' && dados.biografia.trim() !== '') {
+    biografia = dados.biografia.trim();
+  }
+
+  return {
+    nome: nome,
+    biografia: biografia,
+  };
 }
 
-async function listar(query = {}) {
-  const { page, limit, offset } = lerPaginacao(query);
-  const ordem = query.ordenar === 'nome_desc' ? 'DESC' : 'ASC';
-  const termo = typeof query.q === 'string' ? query.q.trim() : '';
+async function listar(query) {
+  if (!query) {
+    query = {};
+  }
 
-  const whereSql = termo ? 'WHERE nome LIKE ?' : '';
-  const params = termo ? [`%${termo}%`] : [];
+  const pag = lerPaginacao(query);
 
-  const [[{ total }]] = await pool.query(
-    `SELECT COUNT(*) AS total FROM autores ${whereSql}`,
+  let ordem = 'ASC';
+  if (query.ordenar === 'nome_desc') {
+    ordem = 'DESC';
+  }
+
+  let termo = '';
+  if (typeof query.q === 'string') {
+    termo = query.q.trim();
+  }
+
+  let whereSql = '';
+  const params = [];
+  if (termo !== '') {
+    whereSql = 'WHERE nome LIKE ?';
+    params.push('%' + termo + '%');
+  }
+
+  // 1. Contar o total de autores (para calcular o número de páginas)
+  const [linhasTotal] = await pool.query(
+    'SELECT COUNT(*) AS total FROM autores ' + whereSql,
     params
   );
+  const total = linhasTotal[0].total;
+
+  // 2. Ir buscar apenas a página pedida
+  const paramsLista = params.concat([pag.limit, pag.offset]);
   const [dados] = await pool.query(
-    `SELECT id_autor, nome, biografia FROM autores ${whereSql} ORDER BY nome ${ordem} LIMIT ? OFFSET ?`,
-    [...params, limit, offset]
+    'SELECT id_autor, nome, biografia FROM autores ' +
+      whereSql +
+      ' ORDER BY nome ' +
+      ordem +
+      ' LIMIT ? OFFSET ?',
+    paramsLista
   );
 
-  return { dados, paginacao: formatarPaginacao(total, page, limit) };
+  return {
+    dados: dados,
+    paginacao: formatarPaginacao(total, pag.page, pag.limit),
+  };
 }
 
 async function obterPorId(idRaw) {
   const id = lerId(idRaw, 'ID do autor');
+
   const [autores] = await pool.query(
     'SELECT id_autor, nome, biografia FROM autores WHERE id_autor = ?',
     [id]
   );
+
   if (autores.length === 0) {
     throw criarErro(404, 'Autor não encontrado.');
   }
 
+  // Ir também buscar os livros escritos por este autor
   const [livros] = await pool.query(
     `SELECT l.id_livro, l.titulo, l.isbn, l.ano_publicacao, l.capa_url
      FROM livros l
@@ -50,37 +97,67 @@ async function obterPorId(idRaw) {
     [id]
   );
 
-  return { ...autores[0], livros };
+  const autor = autores[0];
+  return {
+    id_autor: autor.id_autor,
+    nome: autor.nome,
+    biografia: autor.biografia,
+    livros: livros,
+  };
 }
 
 async function criar(body) {
-  const { nome, biografia } = validarAutor(body);
+  const dados = validarAutor(body);
+
   const [resultado] = await pool.query(
     'INSERT INTO autores (nome, biografia) VALUES (?, ?)',
-    [nome, biografia]
+    [dados.nome, dados.biografia]
   );
-  return { id_autor: resultado.insertId, nome, biografia };
+
+  return {
+    id_autor: resultado.insertId,
+    nome: dados.nome,
+    biografia: dados.biografia,
+  };
 }
 
 async function atualizar(idRaw, body) {
   const id = lerId(idRaw, 'ID do autor');
-  const { nome, biografia } = validarAutor(body);
+  const dados = validarAutor(body);
+
   const [resultado] = await pool.query(
     'UPDATE autores SET nome = ?, biografia = ? WHERE id_autor = ?',
-    [nome, biografia, id]
+    [dados.nome, dados.biografia, id]
   );
+
   if (resultado.affectedRows === 0) {
     throw criarErro(404, 'Autor não encontrado.');
   }
-  return { id_autor: id, nome, biografia };
+
+  return {
+    id_autor: id,
+    nome: dados.nome,
+    biografia: dados.biografia,
+  };
 }
 
 async function remover(idRaw) {
   const id = lerId(idRaw, 'ID do autor');
-  const [resultado] = await pool.query('DELETE FROM autores WHERE id_autor = ?', [id]);
+
+  const [resultado] = await pool.query(
+    'DELETE FROM autores WHERE id_autor = ?',
+    [id]
+  );
+
   if (resultado.affectedRows === 0) {
     throw criarErro(404, 'Autor não encontrado.');
   }
 }
 
-module.exports = { listar, obterPorId, criar, atualizar, remover };
+module.exports = {
+  listar,
+  obterPorId,
+  criar,
+  atualizar,
+  remover,
+};

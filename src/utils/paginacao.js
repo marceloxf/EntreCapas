@@ -1,29 +1,76 @@
 const { criarErro } = require('../middlewares/erros');
 
-function lerId(valor, nome = 'ID') {
-  const num = Number(valor);
-  if (!Number.isInteger(num) || num <= 0) {
-    throw criarErro(400, `${nome} inválido.`);
+// Converte um parâmetro para número inteiro positivo (ex.: id de livro ou autor)
+function lerId(valor, nome) {
+  let nomeCampo = 'ID';
+  if (nome) {
+    nomeCampo = nome;
   }
-  return num;
+
+  const numero = Number(valor);
+  if (!Number.isInteger(numero) || numero <= 0) {
+    throw criarErro(400, nomeCampo + ' inválido.');
+  }
+
+  return numero;
 }
 
-function lerPaginacao(query = {}) {
-  const pageRaw = query.page === undefined ? 1 : Number(query.page);
-  const limitRaw = query.limit === undefined ? 12 : Number(query.limit);
-  const page = Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw : 1;
-  const limit = Number.isInteger(limitRaw) && limitRaw >= 1 ? Math.min(limitRaw, 50) : 12;
+// Lê os parâmetros ?page= e ?limit= da query string
+function lerPaginacao(query) {
+  let parametros = query;
+  if (!parametros) {
+    parametros = {};
+  }
 
-  return { page, limit, offset: (page - 1) * limit };
-}
+  let page = 1;
+  if (parametros.page !== undefined) {
+    const pageNumero = Number(parametros.page);
+    if (Number.isInteger(pageNumero) && pageNumero >= 1) {
+      page = pageNumero;
+    }
+  }
 
-function formatarPaginacao(total, page, limit) {
+  let limit = 12;
+  if (parametros.limit !== undefined) {
+    const limitNumero = Number(parametros.limit);
+    if (Number.isInteger(limitNumero) && limitNumero >= 1) {
+      limit = limitNumero;
+    }
+  }
+
+  // Não deixamos pedir mais de 50 registos por página
+  if (limit > 50) {
+    limit = 50;
+  }
+
+  const offset = (page - 1) * limit;
+
   return {
-    pagina: page,
-    limite: limit,
-    total: Number(total),
-    total_paginas: Math.ceil(Number(total) / limit) || 1,
+    page: page,
+    limit: limit,
+    offset: offset,
   };
 }
 
-module.exports = { lerId, lerPaginacao, formatarPaginacao };
+// Monta o objeto de paginação devolvido nas listagens da API
+function formatarPaginacao(total, page, limit) {
+  const totalNumero = Number(total);
+  let totalPaginas = Math.ceil(totalNumero / limit);
+
+  if (totalPaginas < 1) {
+    totalPaginas = 1;
+  }
+
+  return {
+    pagina: page,
+    limite: limit,
+    total: totalNumero,
+    total_paginas: totalPaginas,
+  };
+}
+
+module.exports = {
+  lerId,
+  lerPaginacao,
+  formatarPaginacao,
+};
