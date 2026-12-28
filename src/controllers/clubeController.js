@@ -1,4 +1,5 @@
 const clubeService = require('../services/clubeService');
+const { emitirNotificacaoClube } = require('../sockets/clubeSocket');
 
 async function listar(req, res, next) {
   try {
@@ -39,6 +40,13 @@ async function atualizar(req, res, next) {
 async function definirLivroAtual(req, res, next) {
   try {
     const clube = await clubeService.definirLivroAtual(req.params.id, req.utilizador, req.body);
+    emitirNotificacaoClube(
+      req.app,
+      req.params.id,
+      'livro_atualizado',
+      'O livro em discussão foi atualizado.',
+      clube.livro_atual
+    );
     return res.status(200).json(clube);
   } catch (erro) {
     return next(erro);
@@ -57,6 +65,13 @@ async function remover(req, res, next) {
 async function aderir(req, res, next) {
   try {
     const resultado = await clubeService.aderir(req.params.id, req.utilizador.id);
+    emitirNotificacaoClube(
+      req.app,
+      req.params.id,
+      'novo_membro',
+      req.utilizador.nome + ' aderiu ao clube.',
+      { id_utilizador: req.utilizador.id, nome: req.utilizador.nome }
+    );
     return res.status(201).json(resultado);
   } catch (erro) {
     return next(erro);
@@ -84,6 +99,13 @@ async function listarSessoes(req, res, next) {
 async function criarSessao(req, res, next) {
   try {
     const sessao = await clubeService.criarSessao(req.params.id, req.utilizador, req.body);
+    emitirNotificacaoClube(
+      req.app,
+      req.params.id,
+      'nova_sessao',
+      'Nova sessão agendada: ' + sessao.titulo_sessao,
+      sessao
+    );
     return res.status(201).json(sessao);
   } catch (erro) {
     return next(erro);
@@ -125,6 +147,10 @@ async function listarMensagens(req, res, next) {
 async function criarMensagem(req, res, next) {
   try {
     const mensagem = await clubeService.criarMensagem(req.params.id, req.utilizador.id, req.body);
+    const io = req.app.get('io');
+    if (io) {
+      io.to('clube:' + req.params.id).emit('clube:mensagem', mensagem);
+    }
     return res.status(201).json(mensagem);
   } catch (erro) {
     return next(erro);
