@@ -1,0 +1,1033 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "EntreCapas API",
+    "version": "1.0.0",
+    "description": "API REST para gestão de um clube de leitura — Projeto de Programação e Integração de Serviços (CTeSP TPSI, ESTSetúbal)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor local"
+    }
+  ],
+  "tags": [
+    { "name": "Sistema", "description": "Estado do servidor" },
+    { "name": "Autenticação", "description": "Registo, login JWT, perfil e Google OAuth 2.0" },
+    { "name": "Autores", "description": "Gestão de autores" },
+    { "name": "Géneros", "description": "Gestão de géneros literários" },
+    { "name": "Livros", "description": "Catálogo de livros e integração Open Library" },
+    { "name": "Críticas", "description": "Críticas e classificações (1 a 5)" },
+    { "name": "Estantes", "description": "Estantes pessoais, estatísticas e recomendações" },
+    { "name": "Clubes", "description": "Clubes de leitura, membros, sessões e mensagens" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "erro": { "type": "string", "example": "Mensagem de erro." }
+        }
+      },
+      "Paginacao": {
+        "type": "object",
+        "properties": {
+          "pagina": { "type": "integer", "example": 1 },
+          "limite": { "type": "integer", "example": 12 },
+          "total": { "type": "integer", "example": 5 },
+          "total_paginas": { "type": "integer", "example": 1 }
+        }
+      },
+      "Utilizador": {
+        "type": "object",
+        "properties": {
+          "id_utilizador": { "type": "integer", "example": 2 },
+          "nome": { "type": "string", "example": "Mariana Costa" },
+          "email": { "type": "string", "example": "leitor@entrecapas.pt" },
+          "perfil": { "type": "string", "enum": ["leitor", "administrador"] },
+          "oauth_provider": { "type": "string", "nullable": true },
+          "data_registo": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Autor": {
+        "type": "object",
+        "properties": {
+          "id_autor": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "José Saramago" },
+          "biografia": { "type": "string", "nullable": true }
+        }
+      },
+      "Genero": {
+        "type": "object",
+        "properties": {
+          "id_genero": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "Romance" },
+          "total_livros": { "type": "integer", "example": 3 }
+        }
+      },
+      "Livro": {
+        "type": "object",
+        "properties": {
+          "id_livro": { "type": "integer", "example": 1 },
+          "titulo": { "type": "string", "example": "1984" },
+          "isbn": { "type": "string", "example": "9780451524935" },
+          "ano_publicacao": { "type": "integer", "nullable": true, "example": 1949 },
+          "sinopse": { "type": "string", "nullable": true },
+          "num_paginas": { "type": "integer", "nullable": true, "example": 328 },
+          "capa_url": { "type": "string", "nullable": true },
+          "classificacao_media": { "type": "number", "example": 4.5 },
+          "total_criticas": { "type": "integer", "example": 2 },
+          "autores": { "type": "array", "items": { "$ref": "#/components/schemas/Autor" } },
+          "generos": { "type": "array", "items": { "$ref": "#/components/schemas/Genero" } }
+        }
+      },
+      "Critica": {
+        "type": "object",
+        "properties": {
+          "id_critica": { "type": "integer", "example": 1 },
+          "id_utilizador": { "type": "integer", "example": 2 },
+          "id_livro": { "type": "integer", "example": 1 },
+          "classificacao": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+          "texto": { "type": "string", "nullable": true },
+          "data_criacao": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Estante": {
+        "type": "object",
+        "properties": {
+          "id_estante": { "type": "integer", "example": 4 },
+          "nome": { "type": "string", "example": "Quero ler" },
+          "tipo": { "type": "string", "enum": ["quero_ler", "a_ler", "lido", "personalizada"] },
+          "total_livros": { "type": "integer", "example": 1 },
+          "livros": { "type": "array", "items": { "$ref": "#/components/schemas/Livro" } }
+        }
+      },
+      "Clube": {
+        "type": "object",
+        "properties": {
+          "id_clube": { "type": "integer", "example": 1 },
+          "nome": { "type": "string", "example": "Leitores de Setúbal" },
+          "descricao": { "type": "string", "nullable": true },
+          "id_criador": { "type": "integer", "example": 1 },
+          "id_livro_atual": { "type": "integer", "nullable": true, "example": 2 },
+          "data_criacao": { "type": "string", "format": "date-time" },
+          "total_membros": { "type": "integer", "example": 2 }
+        }
+      },
+      "Sessao": {
+        "type": "object",
+        "properties": {
+          "id_sessao": { "type": "integer", "example": 1 },
+          "id_clube": { "type": "integer", "example": 1 },
+          "id_livro": { "type": "integer", "example": 2 },
+          "titulo_sessao": { "type": "string", "example": "Debate capítulos 1 a 5" },
+          "data_hora": { "type": "string", "example": "2027-01-15 19:00:00" },
+          "link_ou_local": { "type": "string", "nullable": true }
+        }
+      },
+      "Mensagem": {
+        "type": "object",
+        "properties": {
+          "id_mensagem": { "type": "integer", "example": 1 },
+          "id_clube": { "type": "integer", "example": 1 },
+          "id_utilizador": { "type": "integer", "example": 2 },
+          "nome_utilizador": { "type": "string", "example": "Mariana Costa" },
+          "conteudo": { "type": "string", "example": "Olá a todos!" },
+          "data_envio": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Sistema"],
+        "summary": "Verificar estado do servidor",
+        "responses": {
+          "200": { "description": "Servidor operacional" }
+        }
+      }
+    },
+    "/api/auth/registo": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Registar novo utilizador (perfil leitor)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome", "email", "password"],
+                "properties": {
+                  "nome": { "type": "string", "example": "João Silva" },
+                  "email": { "type": "string", "example": "joao@exemplo.pt" },
+                  "password": { "type": "string", "example": "Password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Utilizador criado com 3 estantes padrão e JWT" },
+          "400": { "description": "Dados inválidos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } },
+          "409": { "description": "Email já registado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erro" } } } }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Iniciar sessão e obter token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@entrecapas.pt" },
+                  "password": { "type": "string", "example": "Admin123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login efetuado com sucesso" },
+          "400": { "description": "Campos em falta" },
+          "401": { "description": "Credenciais inválidas" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Autenticação"],
+        "summary": "Obter perfil do utilizador autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Dados do utilizador", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Utilizador" } } } },
+          "401": { "description": "Não autenticado" }
+        }
+      }
+    },
+    "/api/auth/google": {
+      "get": {
+        "tags": ["Autenticação"],
+        "summary": "Iniciar login com Google OAuth 2.0",
+        "responses": {
+          "302": { "description": "Redireciona para a página de autenticação da Google" },
+          "503": { "description": "Google OAuth não configurado no servidor" }
+        }
+      }
+    },
+    "/api/auth/google/callback": {
+      "get": {
+        "tags": ["Autenticação"],
+        "summary": "Callback do Google OAuth 2.0",
+        "parameters": [
+          { "name": "code", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "state", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "302": { "description": "Redireciona para /login.html#token=<jwt>" },
+          "400": { "description": "Estado OAuth inválido ou login cancelado" }
+        }
+      }
+    },
+    "/api/autores": {
+      "get": {
+        "tags": ["Autores"],
+        "summary": "Listar autores com paginação e pesquisa",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } },
+          { "name": "ordenar", "in": "query", "schema": { "type": "string", "enum": ["nome_asc", "nome_desc"] } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paginada de autores" }
+        }
+      },
+      "post": {
+        "tags": ["Autores"],
+        "summary": "Criar autor (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Eça de Queirós" },
+                  "biografia": { "type": "string", "example": "Escritor realista português." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Autor criado" },
+          "400": { "description": "Dados inválidos" },
+          "401": { "description": "Não autenticado" },
+          "403": { "description": "Apenas administradores" }
+        }
+      }
+    },
+    "/api/autores/{id}": {
+      "get": {
+        "tags": ["Autores"],
+        "summary": "Obter autor e os seus livros",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Detalhes do autor" },
+          "404": { "description": "Autor não encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Autores"],
+        "summary": "Atualizar autor (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string" },
+                  "biografia": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Autor atualizado" },
+          "403": { "description": "Apenas administradores" },
+          "404": { "description": "Autor não encontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["Autores"],
+        "summary": "Apagar autor (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Autor removido" },
+          "403": { "description": "Apenas administradores" },
+          "404": { "description": "Autor não encontrado" }
+        }
+      }
+    },
+    "/api/generos": {
+      "get": {
+        "tags": ["Géneros"],
+        "summary": "Listar géneros literários",
+        "responses": {
+          "200": { "description": "Lista de géneros com total de livros" }
+        }
+      },
+      "post": {
+        "tags": ["Géneros"],
+        "summary": "Criar género (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Fantasia" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Género criado" },
+          "403": { "description": "Apenas administradores" },
+          "409": { "description": "Género já existe" }
+        }
+      }
+    },
+    "/api/generos/{id}": {
+      "get": {
+        "tags": ["Géneros"],
+        "summary": "Obter género por ID",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Detalhes do género" },
+          "404": { "description": "Género não encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Géneros"],
+        "summary": "Atualizar género (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Género atualizado" },
+          "404": { "description": "Género não encontrado" },
+          "409": { "description": "Nome já existe" }
+        }
+      },
+      "delete": {
+        "tags": ["Géneros"],
+        "summary": "Apagar género (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Género removido" },
+          "404": { "description": "Género não encontrado" }
+        }
+      }
+    },
+    "/api/livros/externo/pesquisa": {
+      "get": {
+        "tags": ["Livros"],
+        "summary": "Pesquisar livros na Open Library API (serviço composto)",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" }, "example": "1984" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Resultados da Open Library marcados com ja_existe_local" },
+          "400": { "description": "Termo de pesquisa muito curto" },
+          "502": { "description": "Falha ao contactar a Open Library" }
+        }
+      }
+    },
+    "/api/livros/importar-isbn": {
+      "post": {
+        "tags": ["Livros"],
+        "summary": "Importar livro por ISBN a partir da Open Library (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["isbn"],
+                "properties": {
+                  "isbn": { "type": "string", "example": "9780060850524" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Livro, autores e géneros importados numa transação" },
+          "400": { "description": "ISBN inválido" },
+          "403": { "description": "Apenas administradores" },
+          "404": { "description": "Livro não encontrado na Open Library" },
+          "409": { "description": "ISBN já existe na base de dados" }
+        }
+      }
+    },
+    "/api/livros": {
+      "get": {
+        "tags": ["Livros"],
+        "summary": "Listar livros com paginação, filtros e ordenação",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "genero", "in": "query", "schema": { "type": "integer" } },
+          { "name": "autor", "in": "query", "schema": { "type": "integer" } },
+          { "name": "classificacao_min", "in": "query", "schema": { "type": "number", "minimum": 1, "maximum": 5 } },
+          { "name": "ordenar", "in": "query", "schema": { "type": "string", "enum": ["titulo_asc", "titulo_desc", "ano_asc", "ano_desc", "classificacao_desc", "recentes"] } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paginada de livros com classificação média" },
+          "400": { "description": "Filtros ou ordenação inválidos" }
+        }
+      },
+      "post": {
+        "tags": ["Livros"],
+        "summary": "Criar livro manualmente (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["titulo", "isbn"],
+                "properties": {
+                  "titulo": { "type": "string", "example": "Os Maias" },
+                  "isbn": { "type": "string", "example": "9789722026390" },
+                  "ano_publicacao": { "type": "integer", "example": 1888 },
+                  "num_paginas": { "type": "integer", "example": 720 },
+                  "sinopse": { "type": "string" },
+                  "capa_url": { "type": "string" },
+                  "autores": { "type": "array", "items": { "type": "integer" }, "example": [1] },
+                  "generos": { "type": "array", "items": { "type": "integer" }, "example": [1, 5] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Livro criado" },
+          "400": { "description": "Dados inválidos" },
+          "403": { "description": "Apenas administradores" },
+          "409": { "description": "ISBN duplicado" }
+        }
+      }
+    },
+    "/api/livros/{id}": {
+      "get": {
+        "tags": ["Livros"],
+        "summary": "Obter detalhe de um livro",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Livro completo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Livro" } } } },
+          "404": { "description": "Livro não encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Livros"],
+        "summary": "Atualizar livro (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["titulo", "isbn"],
+                "properties": {
+                  "titulo": { "type": "string" },
+                  "isbn": { "type": "string" },
+                  "ano_publicacao": { "type": "integer" },
+                  "num_paginas": { "type": "integer" },
+                  "sinopse": { "type": "string" },
+                  "capa_url": { "type": "string" },
+                  "autores": { "type": "array", "items": { "type": "integer" } },
+                  "generos": { "type": "array", "items": { "type": "integer" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Livro atualizado" },
+          "404": { "description": "Livro não encontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["Livros"],
+        "summary": "Apagar livro (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Livro removido" },
+          "404": { "description": "Livro não encontrado" }
+        }
+      }
+    },
+    "/api/criticas": {
+      "get": {
+        "tags": ["Críticas"],
+        "summary": "Listar críticas com filtros opcionais",
+        "parameters": [
+          { "name": "id_livro", "in": "query", "schema": { "type": "integer" } },
+          { "name": "id_utilizador", "in": "query", "schema": { "type": "integer" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paginada de críticas" }
+        }
+      },
+      "post": {
+        "tags": ["Críticas"],
+        "summary": "Escrever uma crítica (autenticado)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id_livro", "classificacao"],
+                "properties": {
+                  "id_livro": { "type": "integer", "example": 2 },
+                  "classificacao": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+                  "texto": { "type": "string", "example": "Um clássico inesquecível." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Crítica criada e média do livro atualizada" },
+          "400": { "description": "Classificação inválida" },
+          "401": { "description": "Não autenticado" },
+          "409": { "description": "Utilizador já criticou este livro" }
+        }
+      }
+    },
+    "/api/criticas/livro/{idLivro}": {
+      "get": {
+        "tags": ["Críticas"],
+        "summary": "Listar críticas e classificação média de um livro",
+        "parameters": [
+          { "name": "idLivro", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } }
+        ],
+        "responses": {
+          "200": { "description": "Média, total e críticas do livro" },
+          "404": { "description": "Livro não encontrado" }
+        }
+      }
+    },
+    "/api/criticas/{id}": {
+      "put": {
+        "tags": ["Críticas"],
+        "summary": "Editar crítica (autor ou administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["classificacao"],
+                "properties": {
+                  "classificacao": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "texto": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Crítica atualizada" },
+          "403": { "description": "Sem permissão" },
+          "404": { "description": "Crítica não encontrada" }
+        }
+      },
+      "delete": {
+        "tags": ["Críticas"],
+        "summary": "Apagar crítica (autor ou administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Crítica removida" },
+          "403": { "description": "Sem permissão" },
+          "404": { "description": "Crítica não encontrada" }
+        }
+      }
+    },
+    "/api/estantes": {
+      "get": {
+        "tags": ["Estantes"],
+        "summary": "Listar estantes pessoais do utilizador autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Estantes padrão e personalizadas com livros" },
+          "401": { "description": "Não autenticado" }
+        }
+      },
+      "post": {
+        "tags": ["Estantes"],
+        "summary": "Criar lista personalizada",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Férias de Verão" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Lista criada" },
+          "400": { "description": "Nome inválido" }
+        }
+      }
+    },
+    "/api/estantes/estatisticas": {
+      "get": {
+        "tags": ["Estantes"],
+        "summary": "Estatísticas de leitura do utilizador (extra)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Livros por estante, páginas lidas, média e género favorito" }
+        }
+      }
+    },
+    "/api/estantes/recomendacoes": {
+      "get": {
+        "tags": ["Estantes"],
+        "summary": "Recomendações de livros baseadas nos géneros favoritos (extra)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Até 6 livros recomendados" }
+        }
+      }
+    },
+    "/api/estantes/{id}": {
+      "put": {
+        "tags": ["Estantes"],
+        "summary": "Renomear lista personalizada",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": { "nome": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Estante renomeada" },
+          "400": { "description": "Não pode alterar estante padrão" },
+          "404": { "description": "Estante não encontrada" }
+        }
+      },
+      "delete": {
+        "tags": ["Estantes"],
+        "summary": "Apagar lista personalizada",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Estante removida" },
+          "400": { "description": "Não pode apagar estante padrão" },
+          "404": { "description": "Estante não encontrada" }
+        }
+      }
+    },
+    "/api/estantes/{id}/livros": {
+      "post": {
+        "tags": ["Estantes"],
+        "summary": "Adicionar livro a uma estante (exclusivo entre estantes padrão)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id_livro"],
+                "properties": { "id_livro": { "type": "integer", "example": 1 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Livro adicionado à estante" },
+          "404": { "description": "Estante ou livro não encontrado" }
+        }
+      }
+    },
+    "/api/estantes/{id}/livros/{idLivro}": {
+      "delete": {
+        "tags": ["Estantes"],
+        "summary": "Remover livro de uma estante",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "idLivro", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "204": { "description": "Livro removido da estante" },
+          "404": { "description": "Estante ou livro não encontrado" }
+        }
+      }
+    },
+    "/api/clubes": {
+      "get": {
+        "tags": ["Clubes"],
+        "summary": "Listar clubes de leitura",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 12 } }
+        ],
+        "responses": { "200": { "description": "Lista paginada de clubes" } }
+      },
+      "post": {
+        "tags": ["Clubes"],
+        "summary": "Criar clube de leitura (autenticado)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Clube da Noite" },
+                  "descricao": { "type": "string" },
+                  "id_livro_atual": { "type": "integer", "nullable": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Clube criado" } }
+      }
+    },
+    "/api/clubes/{id}": {
+      "get": {
+        "tags": ["Clubes"],
+        "summary": "Obter detalhe do clube (livro atual, membros e sessões)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Detalhes do clube" },
+          "404": { "description": "Clube não encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Clubes"],
+        "summary": "Atualizar clube (criador, moderador ou admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome"],
+                "properties": {
+                  "nome": { "type": "string" },
+                  "descricao": { "type": "string" },
+                  "id_livro_atual": { "type": "integer", "nullable": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Clube atualizado" },
+          "403": { "description": "Sem permissão" }
+        }
+      },
+      "delete": {
+        "tags": ["Clubes"],
+        "summary": "Apagar clube (criador, moderador ou admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Clube apagado" },
+          "403": { "description": "Sem permissão" }
+        }
+      }
+    },
+    "/api/clubes/{id}/livro": {
+      "patch": {
+        "tags": ["Clubes"],
+        "summary": "Definir livro atual em discussão (notifica via Socket.IO)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "id_livro": { "type": "integer", "nullable": true, "example": 2 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Livro atual atualizado" },
+          "403": { "description": "Sem permissão" }
+        }
+      }
+    },
+    "/api/clubes/{id}/aderir": {
+      "post": {
+        "tags": ["Clubes"],
+        "summary": "Aderir a um clube (notifica via Socket.IO)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "201": { "description": "Adesão concluída" },
+          "409": { "description": "Já pertence ao clube" }
+        }
+      }
+    },
+    "/api/clubes/{id}/sair": {
+      "delete": {
+        "tags": ["Clubes"],
+        "summary": "Sair de um clube",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "204": { "description": "Saída concluída" },
+          "400": { "description": "Criador não pode sair" }
+        }
+      }
+    },
+    "/api/clubes/{id}/sessoes": {
+      "get": {
+        "tags": ["Clubes"],
+        "summary": "Listar sessões de leitura de um clube",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Lista de sessões" } }
+      },
+      "post": {
+        "tags": ["Clubes"],
+        "summary": "Agendar sessão de leitura (notifica via Socket.IO)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["titulo_sessao", "data_hora"],
+                "properties": {
+                  "id_livro": { "type": "integer", "example": 2 },
+                  "titulo_sessao": { "type": "string", "example": "Debate final" },
+                  "data_hora": { "type": "string", "example": "2027-02-15 19:00:00" },
+                  "link_ou_local": { "type": "string", "example": "Discord" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Sessão criada" },
+          "403": { "description": "Sem permissão" }
+        }
+      }
+    },
+    "/api/clubes/{id}/sessoes/{idSessao}": {
+      "put": {
+        "tags": ["Clubes"],
+        "summary": "Editar sessão de leitura",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "idSessao", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["titulo_sessao", "data_hora"],
+                "properties": {
+                  "id_livro": { "type": "integer" },
+                  "titulo_sessao": { "type": "string" },
+                  "data_hora": { "type": "string" },
+                  "link_ou_local": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Sessão atualizada" },
+          "404": { "description": "Sessão não encontrada" }
+        }
+      },
+      "delete": {
+        "tags": ["Clubes"],
+        "summary": "Apagar sessão de leitura",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "idSessao", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "204": { "description": "Sessão removida" },
+          "404": { "description": "Sessão não encontrada" }
+        }
+      }
+    },
+    "/api/clubes/{id}/mensagens": {
+      "get": {
+        "tags": ["Clubes"],
+        "summary": "Listar histórico de mensagens do chat do clube",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } }
+        ],
+        "responses": {
+          "200": { "description": "Mensagens em ordem cronológica" },
+          "403": { "description": "Apenas membros ou administrador" }
+        }
+      },
+      "post": {
+        "tags": ["Clubes"],
+        "summary": "Enviar mensagem no chat do clube (emite via Socket.IO)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["conteudo"],
+                "properties": {
+                  "conteudo": { "type": "string", "example": "Que acharam do capítulo 3?" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Mensagem guardada e transmitida" },
+          "403": { "description": "Apenas membros" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "info": {
+    "name": "EntreCapas API",
+    "description": "Coleção Postman para testar a API REST do projeto EntreCapas (PIS - ESTSetúbal).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Sistema",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticação",
+      "item": [
+        {
+          "name": "Registo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Novo Leitor\",\n  \"email\": \"novo@entrecapas.pt\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/registo"
+          }
+        },
+        {
+          "name": "Login Admin (guarda token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@entrecapas.pt\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Leitor (guarda token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"leitor@entrecapas.pt\",\n  \"password\": \"Leitor123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Meu Perfil (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Autores",
+      "item": [
+        {
+          "name": "Listar Autores",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/autores?page=1&limit=12" }
+        },
+        {
+          "name": "Detalhe do Autor",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/autores/1" }
+        },
+        {
+          "name": "Criar Autor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Eça de Queirós\",\n  \"biografia\": \"Escritor português do século XIX.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/autores"
+          }
+        },
+        {
+          "name": "Atualizar Autor (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Eça de Queirós\",\n  \"biografia\": \"Biografia atualizada.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/autores/5"
+          }
+        },
+        {
+          "name": "Apagar Autor (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/autores/5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Géneros",
+      "item": [
+        {
+          "name": "Listar Géneros",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/generos" }
+        },
+        {
+          "name": "Criar Género (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Fantasia\"\n}" },
+            "url": "{{baseUrl}}/api/generos"
+          }
+        },
+        {
+          "name": "Atualizar Género (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Fantasia Épica\"\n}" },
+            "url": "{{baseUrl}}/api/generos/6"
+          }
+        },
+        {
+          "name": "Apagar Género (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/generos/6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Livros & Open Library",
+      "item": [
+        {
+          "name": "Listar Livros (filtros e paginação)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/livros?page=1&limit=12&ordenar=classificacao_desc" }
+        },
+        {
+          "name": "Detalhe do Livro",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/livros/1" }
+        },
+        {
+          "name": "Criar Livro (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Os Maias\",\n  \"isbn\": \"9789722026390\",\n  \"ano_publicacao\": 1888,\n  \"num_paginas\": 720,\n  \"autores\": [1],\n  \"generos\": [1, 5]\n}"
+            },
+            "url": "{{baseUrl}}/api/livros"
+          }
+        },
+        {
+          "name": "Pesquisar na Open Library",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/livros/externo/pesquisa?q=1984&limit=5" }
+        },
+        {
+          "name": "Importar Livro por ISBN (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"isbn\": \"9780060850524\"\n}" },
+            "url": "{{baseUrl}}/api/livros/importar-isbn"
+          }
+        },
+        {
+          "name": "Apagar Livro (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/livros/6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Críticas",
+      "item": [
+        {
+          "name": "Listar Críticas",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/criticas" }
+        },
+        {
+          "name": "Críticas de um Livro",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/criticas/livro/1" }
+        },
+        {
+          "name": "Criar Crítica",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_livro\": 2,\n  \"classificacao\": 5,\n  \"texto\": \"Leitura obrigatória!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/criticas"
+          }
+        },
+        {
+          "name": "Editar Crítica",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classificacao\": 4,\n  \"texto\": \"Crítica atualizada.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/criticas/4"
+          }
+        },
+        {
+          "name": "Apagar Crítica",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/criticas/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Estantes",
+      "item": [
+        {
+          "name": "Listar Minhas Estantes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/estantes"
+          }
+        },
+        {
+          "name": "Criar Lista Personalizada",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Para o Verão\"\n}" },
+            "url": "{{baseUrl}}/api/estantes"
+          }
+        },
+        {
+          "name": "Adicionar Livro à Estante",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"id_livro\": 1\n}" },
+            "url": "{{baseUrl}}/api/estantes/4/livros"
+          }
+        },
+        {
+          "name": "Remover Livro da Estante",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/estantes/4/livros/1"
+          }
+        },
+        {
+          "name": "Estatísticas de Leitura",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/estantes/estatisticas"
+          }
+        },
+        {
+          "name": "Recomendações",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/estantes/recomendacoes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Clubes",
+      "item": [
+        {
+          "name": "Listar Clubes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clubes" }
+        },
+        {
+          "name": "Detalhe do Clube",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clubes/1" }
+        },
+        {
+          "name": "Criar Clube",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Clube de Teste\",\n  \"descricao\": \"Descrição do clube\",\n  \"id_livro_atual\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/clubes"
+          }
+        },
+        {
+          "name": "Aderir ao Clube",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/clubes/1/aderir"
+          }
+        },
+        {
+          "name": "Agendar Sessão",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo_sessao\": \"Debate semanal\",\n  \"data_hora\": \"2027-02-15 19:00:00\",\n  \"link_ou_local\": \"Discord\"\n}"
+            },
+            "url": "{{baseUrl}}/api/clubes/1/sessoes"
+          }
+        },
+        {
+          "name": "Listar Mensagens do Clube",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/clubes/1/mensagens"
+          }
+        },
+        {
+          "name": "Enviar Mensagem no Clube",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conteudo\": \"Olá a todos!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/clubes/1/mensagens"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
+const { configurarSwagger } = require('./config/swagger');
 const authRoutes = require('./routes/authRoutes');
 const autorRoutes = require('./routes/autorRoutes');
 const generoRoutes = require('./routes/generoRoutes');
@@ -36,6 +37,9 @@ app.use('/api/livros', livroRoutes);
 app.use('/api/criticas', criticaRoutes);
 app.use('/api/estantes', estanteRoutes);
 app.use('/api/clubes', clubeRoutes);
+
+// Documentação interativa da API (Swagger / OpenAPI)
+configurarSwagger(app);
 
 // Qualquer outro caminho dentro de /api devolve 404 em JSON.
 app.use('/api', rotaNaoEncontrada);
