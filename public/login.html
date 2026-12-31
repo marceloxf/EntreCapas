@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <div class="cartao caixa-login">
+      <div class="tabs">
+        <button type="button" id="tab-login" class="tab-btn ativo">Entrar</button>
+        <button type="button" id="tab-registo" class="tab-btn">Criar conta</button>
+      </div>
+
+      <div id="aviso" class="aviso escondido"></div>
+
+      <form id="form-login">
+        <div class="campo">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required />
+        </div>
+        <div class="campo">
+          <label for="login-password">Palavra-passe</label>
+          <input type="password" id="login-password" required />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Entrar</button>
+      </form>
+
+      <form id="form-registo" class="escondido">
+        <div class="campo">
+          <label for="registo-nome">Nome</label>
+          <input type="text" id="registo-nome" required />
+        </div>
+        <div class="campo">
+          <label for="registo-email">Email</label>
+          <input type="email" id="registo-email" required />
+        </div>
+        <div class="campo">
+          <label for="registo-password">Palavra-passe (mínimo 6 caracteres)</label>
+          <input type="password" id="registo-password" required />
+        </div>
+        <button type="submit" class="btn btn-destaque" style="width: 100%;">Criar conta</button>
+      </form>
+
+      <div class="separador">ou</div>
+      <a href="/api/auth/google" class="btn btn-google">Entrar com Google</a>
+    </div>
+  </main>
+
+  <footer class="rodape">EntreCapas — Projeto de PIS · ESTSetúbal</footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

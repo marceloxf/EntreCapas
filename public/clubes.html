@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clubes de Leitura — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <div class="topo-pagina">
+      <div>
+        <h1>Clubes de Leitura</h1>
+        <p class="subtitulo">Junta-te a outros leitores, agenda sessões e conversa em tempo real.</p>
+      </div>
+    </div>
+
+    <div id="aviso" class="aviso escondido"></div>
+
+    <section class="cartao">
+      <form id="form-pesquisa-clubes" class="linha-inline">
+        <input type="text" id="pesquisa-clube" placeholder="Pesquisar clubes pelo nome..." style="max-width: 360px;" />
+        <button type="submit" class="btn">Pesquisar</button>
+      </form>
+    </section>
+
+    <section id="zona-criar-clube" class="cartao escondido">
+      <h3>Criar novo clube</h3>
+      <form id="form-criar-clube">
+        <div class="campo">
+          <label for="clube-nome">Nome do clube</label>
+          <input type="text" id="clube-nome" required />
+        </div>
+        <div class="campo">
+          <label for="clube-descricao">Descrição (opcional)</label>
+          <textarea id="clube-descricao" placeholder="Sobre o que é este clube?"></textarea>
+        </div>
+        <div class="campo" style="max-width: 360px;">
+          <label for="clube-livro">Livro em discussão (opcional)</label>
+          <select id="clube-livro">
+            <option value="">Escolher mais tarde</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-destaque">Criar clube</button>
+      </form>
+    </section>
+
+    <section id="grelha-clubes" class="grelha-clubes"></section>
+  </main>
+
+  <footer class="rodape">EntreCapas — Projeto de PIS · ESTSetúbal</footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/clubes.js"></script>
+</body>
+</html>

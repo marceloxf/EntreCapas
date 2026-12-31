@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>As Minhas Estantes — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <div class="topo-pagina">
+      <div>
+        <h1>As Minhas Estantes</h1>
+        <p class="subtitulo">Acompanha o teu progresso de leitura e cria listas personalizadas.</p>
+      </div>
+    </div>
+
+    <div id="aviso" class="aviso escondido"></div>
+
+    <div id="aviso-login" class="cartao escondido">
+      <p>Precisas de iniciar sessão para ver e gerir as tuas estantes pessoais.</p>
+      <a href="/login.html" class="btn" style="margin-top: 12px;">Entrar ou criar conta</a>
+    </div>
+
+    <div id="conteudo-estantes" class="escondido">
+      <section id="grelha-stats" class="grelha-stats"></section>
+
+      <section class="cartao">
+        <h2>Recomendações para ti</h2>
+        <div id="lista-recomendacoes" class="estante-livros"></div>
+      </section>
+
+      <section class="cartao">
+        <h3>Criar lista personalizada</h3>
+        <form id="form-nova-estante" class="linha-inline">
+          <input type="text" id="nova-estante-nome" placeholder="Ex.: Favoritos de 2026" style="max-width: 320px;" required />
+          <button type="submit" class="btn btn-destaque">Criar lista</button>
+        </form>
+      </section>
+
+      <div id="lista-estantes"></div>
+    </div>
+  </main>
+
+  <footer class="rodape">EntreCapas — Projeto de PIS · ESTSetúbal</footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/estantes.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clube de Leitura — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <p style="margin-bottom: 14px;"><a href="/clubes.html">← Voltar aos clubes</a></p>
+
+    <div id="aviso" class="aviso escondido"></div>
+
+    <section id="cabecalho-clube" class="cartao"></section>
+
+    <div class="layout-clube">
+      <aside>
+        <section class="cartao">
+          <h3>Livro em discussão</h3>
+          <div id="livro-atual"></div>
+          <form id="form-livro-atual" class="escondido" style="margin-top: 12px;">
+            <div class="campo">
+              <label for="select-livro-clube">Alterar livro</label>
+              <select id="select-livro-clube">
+                <option value="">Sem livro</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-pequeno">Atualizar livro</button>
+          </form>
+        </section>
+
+        <section class="cartao">
+          <h3>Online agora</h3>
+          <ul id="lista-online" class="lista-simples">
+            <li class="vazio">Liga-te ao chat para ver quem está online.</li>
+          </ul>
+        </section>
+
+        <section class="cartao">
+          <h3>Membros</h3>
+          <ul id="lista-membros" class="lista-simples"></ul>
+        </section>
+      </aside>
+
+      <div>
+        <section class="cartao">
+          <h2>Chat em Tempo Real</h2>
+          <div id="notificacoes-lista" class="notificacoes-lista"></div>
+
+          <div id="zona-chat-bloqueado" class="aviso aviso-info escondido"></div>
+
+          <div id="zona-chat" class="escondido">
+            <div id="chat-mensagens" class="chat-mensagens"></div>
+            <div id="chat-escrever" class="chat-escrever"></div>
+            <form id="form-mensagem" class="linha-inline">
+              <input type="text" id="input-mensagem" placeholder="Escreve uma mensagem..." style="flex: 1;" required />
+              <button type="submit" class="btn btn-destaque">Enviar</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="cartao">
+          <h2>Sessões de Leitura</h2>
+          <div id="lista-sessoes" style="margin-bottom: 16px;"></div>
+
+          <form id="form-sessao" class="escondido">
+            <h3>Agendar nova sessão</h3>
+            <div class="campo">
+              <label for="sessao-titulo">Título</label>
+              <input type="text" id="sessao-titulo" required />
+            </div>
+            <div class="campo">
+              <label for="sessao-data">Data e hora</label>
+              <input type="datetime-local" id="sessao-data" required />
+            </div>
+            <div class="campo">
+              <label for="sessao-local">Link ou local (opcional)</label>
+              <input type="text" id="sessao-local" placeholder="Ex.: Discord ou Biblioteca Municipal" />
+            </div>
+            <div class="campo">
+              <label for="sessao-livro">Livro da sessão</label>
+              <select id="sessao-livro"></select>
+            </div>
+            <button type="submit" class="btn">Agendar sessão</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">EntreCapas — Projeto de PIS · ESTSetúbal</footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/clube.js"></script>
+</body>
+</html>

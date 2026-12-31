@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <div class="topo-pagina">
+      <div>
+        <h1>Catálogo de Livros</h1>
+        <p class="subtitulo">Descobre livros, lê críticas da comunidade e organiza as tuas estantes.</p>
+      </div>
+    </div>
+
+    <div id="aviso" class="aviso escondido"></div>
+
+    <section class="cartao">
+      <form id="form-filtros" class="barra-filtros">
+        <div class="campo">
+          <label for="filtro-q">Pesquisar</label>
+          <input type="text" id="filtro-q" placeholder="Título ou ISBN..." />
+        </div>
+
+        <div class="campo">
+          <label for="filtro-genero">Género</label>
+          <select id="filtro-genero">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-autor">Autor</label>
+          <select id="filtro-autor">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-nota">Nota mínima</label>
+          <select id="filtro-nota">
+            <option value="">Qualquer</option>
+            <option value="1">1★ ou mais</option>
+            <option value="2">2★ ou mais</option>
+            <option value="3">3★ ou mais</option>
+            <option value="4">4★ ou mais</option>
+            <option value="5">5★</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="filtro-ordenar">Ordenar por</label>
+          <select id="filtro-ordenar">
+            <option value="titulo_asc">Título (A–Z)</option>
+            <option value="titulo_desc">Título (Z–A)</option>
+            <option value="classificacao_desc">Melhor classificação</option>
+            <option value="ano_desc">Mais recentes (ano)</option>
+            <option value="ano_asc">Mais antigos (ano)</option>
+            <option value="recentes">Últimos adicionados</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">Filtrar</button>
+      </form>
+    </section>
+
+    <section id="grelha-livros" class="grelha-livros"></section>
+
+    <div id="paginacao" class="paginacao escondido">
+      <button type="button" id="btn-anterior" class="btn btn-secundario">Anterior</button>
+      <span id="texto-pagina"></span>
+      <button type="button" id="btn-seguinte" class="btn btn-secundario">Seguinte</button>
+    </div>
+  </main>
+
+  <footer class="rodape">EntreCapas — Projeto de PIS · ESTSetúbal</footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/catalogo.js"></script>
+</body>
+</html>
