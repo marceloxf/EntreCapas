@@ -10,6 +10,7 @@ const livroRoutes = require('./routes/livroRoutes');
 const criticaRoutes = require('./routes/criticaRoutes');
 const estanteRoutes = require('./routes/estanteRoutes');
 const clubeRoutes = require('./routes/clubeRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use('/api/livros', livroRoutes);
 app.use('/api/criticas', criticaRoutes);
 app.use('/api/estantes', estanteRoutes);
 app.use('/api/clubes', clubeRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Documentação interativa da API (Swagger / OpenAPI)
 configurarSwagger(app);

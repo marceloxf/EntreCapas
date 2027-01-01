@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backoffice — EntreCapas</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container">
+    <div class="topo-pagina">
+      <div>
+        <h1>Backoffice de Administração</h1>
+        <p class="subtitulo">Gestão de catálogo, importação Open Library, moderação e utilizadores.</p>
+      </div>
+    </div>
+
+    <div id="aviso" class="aviso escondido"></div>
+
+    <div id="aviso-restrito" class="cartao escondido">
+      <p>Esta área é reservada a utilizadores com perfil <strong>administrador</strong>.</p>
+      <a href="/login.html" class="btn" style="margin-top: 12px;">Ir para Login</a>
+    </div>
+
+    <div id="conteudo-admin" class="escondido">
+      <section id="stats-admin" class="grelha-stats"></section>
+
+      <div class="tabs" style="flex-wrap: wrap;">
+        <button type="button" class="tab-btn ativo" data-tab="importar">Importar Open Library</button>
+        <button type="button" class="tab-btn" data-tab="livros">Livros</button>
+        <button type="button" class="tab-btn" data-tab="autores">Autores</button>
+        <button type="button" class="tab-btn" data-tab="generos">Géneros</button>
+        <button type="button" class="tab-btn" data-tab="moderacao">Críticas e Clubes</button>
+        <button type="button" class="tab-btn" data-tab="utilizadores">Utilizadores</button>
+      </div>
+
+      <!-- 1. Importar Open Library -->
+      <section id="painel-importar" class="painel-admin">
+        <div class="cartao">
+          <h2>Importar rapidamente por ISBN</h2>
+          <form id="form-importar-isbn" class="linha-inline">
+            <input type="text" id="importar-isbn" placeholder="Ex.: 9780060850524" style="max-width: 280px;" required />
+            <button type="submit" class="btn btn-destaque">Importar livro</button>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2>Pesquisar na Open Library</h2>
+          <form id="form-pesquisa-ol" class="linha-inline" style="margin-bottom: 16px;">
+            <input type="text" id="pesquisa-ol" placeholder="Título ou autor..." style="max-width: 340px;" required />
+            <button type="submit" class="btn">Pesquisar</button>
+          </form>
+          <div id="resultados-ol" class="tabela-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 2. Gestão de Livros -->
+      <section id="painel-livros" class="painel-admin escondido">
+        <div class="cartao">
+          <h2 id="titulo-form-livro">Adicionar novo livro</h2>
+          <form id="form-livro">
+            <div class="grelha-form">
+              <div class="campo">
+                <label for="livro-titulo">Título</label>
+                <input type="text" id="livro-titulo" required />
+              </div>
+              <div class="campo">
+                <label for="livro-isbn">ISBN</label>
+                <input type="text" id="livro-isbn" required />
+              </div>
+              <div class="campo">
+                <label for="livro-ano">Ano de publicação</label>
+                <input type="number" id="livro-ano" />
+              </div>
+              <div class="campo">
+                <label for="livro-paginas">Número de páginas</label>
+                <input type="number" id="livro-paginas" />
+              </div>
+            </div>
+            <div class="campo">
+              <label for="livro-capa">URL da capa (opcional)</label>
+              <input type="text" id="livro-capa" placeholder="https://..." />
+            </div>
+            <div class="campo">
+              <label for="livro-sinopse">Sinopse (opcional)</label>
+              <textarea id="livro-sinopse"></textarea>
+            </div>
+            <div class="grelha-form">
+              <div class="campo">
+                <label>Autores</label>
+                <div id="livro-autores-lista" class="checkbox-lista"></div>
+              </div>
+              <div class="campo">
+                <label>Géneros</label>
+                <div id="livro-generos-lista" class="checkbox-lista"></div>
+              </div>
+            </div>
+            <div class="linha-inline">
+              <button type="submit" id="btn-guardar-livro" class="btn btn-destaque">Criar livro</button>
+              <button type="button" id="btn-cancelar-livro" class="btn btn-secundario escondido">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2>Livros no catálogo</h2>
+          <div id="tabela-livros" class="tabela-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 3. Gestão de Autores -->
+      <section id="painel-autores" class="painel-admin escondido">
+        <div class="cartao">
+          <h2 id="titulo-form-autor">Adicionar autor</h2>
+          <form id="form-autor">
+            <div class="campo">
+              <label for="autor-nome">Nome</label>
+              <input type="text" id="autor-nome" required />
+            </div>
+            <div class="campo">
+              <label for="autor-biografia">Biografia (opcional)</label>
+              <textarea id="autor-biografia"></textarea>
+            </div>
+            <div class="linha-inline">
+              <button type="submit" id="btn-guardar-autor" class="btn btn-destaque">Criar autor</button>
+              <button type="button" id="btn-cancelar-autor" class="btn btn-secundario escondido">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2>Lista de autores</h2>
+          <div id="tabela-autores" class="tabela-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 4. Gestão de Géneros -->
+      <section id="painel-generos" class="painel-admin escondido">
+        <div class="cartao">
+          <h2 id="titulo-form-genero">Adicionar género</h2>
+          <form id="form-genero" class="linha-inline">
+            <input type="text" id="genero-nome" placeholder="Ex.: Fantasia" style="max-width: 300px;" required />
+            <button type="submit" id="btn-guardar-genero" class="btn btn-destaque">Criar género</button>
+            <button type="button" id="btn-cancelar-genero" class="btn btn-secundario escondido">Cancelar edição</button>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2>Lista de géneros</h2>
+          <div id="tabela-generos" class="tabela-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 5. Críticas e Clubes -->
+      <section id="painel-moderacao" class="painel-admin escondido">
+        <div class="cartao">
+          <h2>Críticas recentes</h2>
+          <div id="tabela-criticas" class="tabela-wrap"></div>
+        </div>
+        <div class="cartao">
+          <h2>Clubes de leitura</h2>
+          <div id="tabela-clubes" class="tabela-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 6. Utilizadores -->
+      <section id="painel-utilizadores" class="painel-admin escondido">
+        <div class="cartao">
+          <h2>Utilizadores registados</h2>
+          <div id="tabela-utilizadores" class="tabela-wrap"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="rodape">EntreCapas — Backoffice · ESTSetúbal</footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

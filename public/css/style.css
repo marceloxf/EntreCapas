@@ -682,6 +682,71 @@ textarea {
   padding: 12px 0;
 }
 
+/* Tabelas e formulários do Backoffice */
+.tabela-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  color: var(--suave);
+  font-weight: 600;
+  background-color: #f6f2ea;
+}
+
+.capa-mini {
+  width: 38px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--borda);
+  background-color: #efe9dd;
+  display: block;
+}
+
+.grelha-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.checkbox-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 7px;
+  background-color: #fdfcf9;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.checkbox-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.86rem;
+  background-color: #f2ede3;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 /* Rodapé */
 .rodape {
   text-align: center;

@@ -19,7 +19,8 @@
     { "name": "Livros", "description": "Catálogo de livros e integração Open Library" },
     { "name": "Críticas", "description": "Críticas e classificações (1 a 5)" },
     { "name": "Estantes", "description": "Estantes pessoais, estatísticas e recomendações" },
-    { "name": "Clubes", "description": "Clubes de leitura, membros, sessões e mensagens" }
+    { "name": "Clubes", "description": "Clubes de leitura, membros, sessões e mensagens" },
+    { "name": "Backoffice", "description": "Estatísticas globais e gestão de utilizadores (só administrador)" }
   ],
   "components": {
     "securitySchemes": {
@@ -1026,6 +1027,58 @@
         "responses": {
           "201": { "description": "Mensagem guardada e transmitida" },
           "403": { "description": "Apenas membros" }
+        }
+      }
+    },
+    "/api/admin/resumo": {
+      "get": {
+        "tags": ["Backoffice"],
+        "summary": "Totais globais da plataforma (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Contagens de livros, autores, géneros, utilizadores, críticas, clubes e sessões" },
+          "401": { "description": "Não autenticado" },
+          "403": { "description": "Apenas administradores" }
+        }
+      }
+    },
+    "/api/admin/utilizadores": {
+      "get": {
+        "tags": ["Backoffice"],
+        "summary": "Listar todos os utilizadores sem password_hash (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Lista de utilizadores" },
+          "401": { "description": "Não autenticado" },
+          "403": { "description": "Apenas administradores" }
+        }
+      }
+    },
+    "/api/admin/utilizadores/{id}/perfil": {
+      "patch": {
+        "tags": ["Backoffice"],
+        "summary": "Alterar perfil de um utilizador (só administrador)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["perfil"],
+                "properties": {
+                  "perfil": { "type": "string", "enum": ["leitor", "administrador"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Perfil atualizado" },
+          "400": { "description": "Perfil inválido ou tentativa de remover o próprio acesso admin" },
+          "403": { "description": "Apenas administradores" },
+          "404": { "description": "Utilizador não encontrado" }
         }
       }
     }

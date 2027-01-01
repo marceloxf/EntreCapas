@@ -427,6 +427,42 @@
           }
         }
       ]
+    },
+    {
+      "name": "9. Backoffice (Admin)",
+      "item": [
+        {
+          "name": "Resumo Global",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/resumo"
+          }
+        },
+        {
+          "name": "Listar Utilizadores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/utilizadores"
+          }
+        },
+        {
+          "name": "Alterar Perfil",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"leitor\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/utilizadores/2/perfil"
+          }
+        }
+      ]
     }
   ]
 }
